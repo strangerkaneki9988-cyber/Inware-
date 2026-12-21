@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+
+    <title>inware — Log in</title>
+    <meta name="description" content="Log in to inware — a calm, cosmic spatial social network for moments, stories, and instant messaging.">
+    <meta property="og:title" content="inware — Log in">
+    <meta property="og:description" content="Log in to inware — a calm, cosmic spatial social network for moments, stories, and instant messaging.">
+
+    <!-- PWA & Mobile Web App Metadata -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#07070d">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="inware">
+
+    <!-- Favicons & Touch Icons -->
+    <link rel="icon" type="image/x-icon" href="favicon.ico">
+    <link rel="icon" type="image/png" sizes="48x48" href="favicon.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
+
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+
+<body class="inware-auth-obsidian" data-theme="dark">
+
+    <!-- Starry Midnight-Obsidian Galaxy Canvas -->
+    <canvas id="galaxyCanvas" aria-hidden="true"></canvas>
+    <div class="iw-ambient-auras" aria-hidden="true">
+        <span class="iw-aura iw-aura-violet"></span>
+        <span class="iw-aura iw-aura-pink"></span>
+    </div>
+
+    <!-- =============================
+         AUTH SHELL (LOGIN + SIGN UP)
+         ============================= -->
+    <main class="login-container" id="authShell">
+
+        <section class="login-card iw-auth-card" id="authCard" aria-label="inware authentication">
+
+            <!-- Brand Header (Clean top area — no shortcut or demo buttons) -->
+            <div class="iw-brand-lockup">
+                <div class="iw-app-icon" aria-hidden="true">
+                    <svg viewBox="0 0 64 64" width="60" height="60" xmlns="http://www.w3.org/2000/svg" focusable="false">
+                        <defs>
+                            <linearGradient id="iwOrbitGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#e9d5ff"/>
+                                <stop offset="50%" stop-color="#c084fc"/>
+                                <stop offset="100%" stop-color="#f472b6"/>
+                            </linearGradient>
+                            <filter id="iwOrbitGlow" x="-30%" y="-30%" width="160%" height="160%">
+                                <feGaussianBlur stdDeviation="2.1" result="blur"/>
+                                <feMerge>
+                                    <feMergeNode in="blur"/>
+                                    <feMergeNode in="SourceGraphic"/>
+                                </feMerge>
+                            </filter>
+                        </defs>
+                        <!-- Pitch-black rounded square icon base -->
+                        <rect x="0" y="0" width="64" height="64" rx="16" fill="#000000"/>
+                        <!-- Back arc of tilted lavender-purple orbital ring -->
+                        <g transform="rotate(-24 32 32)" filter="url(#iwOrbitGlow)">
+                            <path d="M 10 32 A 22 9.5 0 0 1 54 32" fill="none" stroke="url(#iwOrbitGrad)" stroke-width="2.4" stroke-linecap="round" opacity="0.52"/>
+                        </g>
+                        <!-- Clean white lowercase 'i' -->
+                        <circle cx="32" cy="18.2" r="3.4" fill="#ffffff"/>
+                        <rect x="28.9" y="25.6" width="6.2" height="20.4" rx="3.1" fill="#ffffff"/>
+                        <!-- Front arc of tilted lavender-purple orbital ring -->
+                        <g transform="rotate(-24 32 32)" filter="url(#iwOrbitGlow)">
+                            <path d="M 54 32 A 22 9.5 0 0 1 10 32" fill="none" stroke="url(#iwOrbitGrad)" stroke-width="2.75" stroke-linecap="round"/>
+                        </g>
+                    </svg>
+                </div>
+
+                <div class="iw-wordmark">inware</div>
+            </div>
+
+            <!-- =====================
+                 VIEW 1: LOG IN
+                 ===================== -->
+            <div class="iw-auth-panel is-active" id="loginPanel">
+                <h1 class="iw-auth-title">Welcome back</h1>
+                <p class="subtitle iw-auth-subtitle">Log in to continue</p>
+
+                <!-- Saved Accounts (1-Tap Login Switcher) -->
+                <div class="iw-saved-accounts" id="savedAccountsSection" hidden>
+                    <div class="iw-saved-list" id="savedAccountsList"></div>
+                    <button type="button" id="useAnotherAccountBtn" class="iw-use-another-btn">
+                        Use another account
+                    </button>
+                </div>
+
+                <!-- Back link shown when user opened manual login while saved accounts exist -->
+                <div class="iw-saved-back-row" id="backToSavedRow" hidden>
+                    <button type="button" id="backToSavedBtn" class="iw-text-btn">
+                        ← Back to saved accounts
+                    </button>
+                </div>
+
+                <form id="loginForm" novalidate>
+
+                    <!-- Smart Multi-Format Input -->
+                    <div class="input-group iw-field-group" id="identifierGroup">
+                        <label for="identifier">Phone number, username, or email</label>
+                        <div class="iw-smart-input-wrap" id="identifierWrap">
+                            <span class="iw-input-leading-icon" id="identifierIcon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+                                    <circle cx="12" cy="8" r="4"/>
+                                    <path d="M4 20c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/>
+                                </svg>
+                            </span>
+                            <input
+                                type="text"
+                                id="identifier"
+                                name="identifier"
+                                placeholder="Phone, @username, or email"
+                                autocomplete="username"
+                                autocapitalize="none"
+                                autocorrect="off"
+                                spellcheck="false"
+                                required
+                                aria-describedby="identifierError"
+                            >
+                            <span class="iw-detect-badge" id="identifierBadge" aria-live="polite" hidden></span>
+                        </div>
+                        <p class="iw-inline-error" id="identifierError" role="alert" hidden></p>
+                    </div>
+
+                    <!-- Password Field + Eye Toggle + Caps Lock Warning -->
+                    <div class="input-group iw-field-group" id="passwordGroup">
+                        <div class="iw-label-row">
+                            <label for="password">Password</label>
+                            <span class="iw-caps-badge" id="capsLockWarning" role="status" aria-live="polite" hidden>
+                                <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M12 4l-7 7h4v5h6v-5h4l-7-7z"/>
+                                    <line x1="8" y1="20" x2="16" y2="20"/>
+                                </svg>
+                                <span>CAPS LOCK ON</span>
+                            </span>
+                        </div>
+
+                        <div class="password-input-wrapper iw-smart-input-wrap" id="passwordWrap">
+                            <span class="iw-input-leading-icon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+                                    <rect x="4" y="11" width="16" height="9" rx="2"/>
+                                    <path d="M8 11V7a4 4 0 0 1 8 0v4"/>
+                                </svg>
+                            </span>
+                            <input
+                                type="password"
+                                id="password"
+                                name="password"
+                                placeholder="Enter your password"
+                                autocomplete="current-password"
+                                required
+                                aria-describedby="passwordError"
+                            >
+                            <button
+                                type="button"
+                                id="togglePassword"
+                                class="password-toggle-btn"
+                                aria-label="Show password"
+                                aria-pressed="false"
+                                title="Show password"
+                            >
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" class="iw-icon iw-icon-eye" aria-hidden="true" focusable="false">
+                                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                                    <circle cx="12" cy="12" r="3"/>
+                                </svg>
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" class="iw-icon iw-icon-eye-off" aria-hidden="true" focusable="false">
+                                    <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/>
+                                    <line x1="1" y1="1" x2="23" y2="23"/>
+                                </svg>
+                            </button>
+                        </div>
+                        <p class="iw-inline-error" id="passwordError" role="alert" hidden></p>
+                    </div>
+
+                    <!-- Remember Me & Forgot Password -->
+                    <div class="login-options iw-login-options">
+                        <label class="remember">
+                            <input type="checkbox" id="remember" checked>
+                            <span>Remember me</span>
+                        </label>
+
+                        <a href="#" id="forgotPassword" class="iw-link-accent">
+                            Forgot password?
+                        </a>
+                    </div>
+
+                    <!-- Rate Limit Countdown Banner -->
+                    <div class="iw-rate-limit-banner tabular-nums" id="rateLimitBanner" role="alert" aria-live="polite" hidden>
+                        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <circle cx="12" cy="12" r="10"/>
+                            <polyline points="12 6 12 12 16 14"/>
+                        </svg>
+                        <span id="rateLimitText">Too many attempts. Try again in 30s</span>
+                    </div>
+
+                    <!-- Primary Login Button -->
+                    <button type="submit" id="loginSubmitBtn" class="login-button iw-primary-btn">
+                        <span class="iw-btn-spinner" aria-hidden="true"></span>
+                        <span class="iw-btn-label">Log in</span>
+                    </button>
+
+                </form>
+
+                <p id="message" class="iw-form-message" role="status" aria-live="polite"></p>
+
+                <!-- OR Divider -->
+                <div class="divider iw-divider">
+                    <span>OR</span>
+                </div>
+
+                <!-- Secondary Auth Buttons: Google & OTP -->
+                <div class="iw-secondary-actions">
+                    <button type="button" id="googleLoginBtn" class="iw-secondary-btn">
+                        <span class="iw-btn-spinner iw-btn-spinner-sm" aria-hidden="true"></span>
+                        <svg class="iw-google-icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+                            <path fill="#4285F4" d="M23.745 12.27c0-.79-.07-1.54-.19-2.27h-11.3v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/>
+                            <path fill="#34A853" d="M12.255 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96h-3.98v3.09C3.515 21.3 7.565 24 12.255 24z"/>
+                            <path fill="#FBBC05" d="M5.525 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62h-3.98a11.86 11.86 0 0 0 0 10.76l3.98-3.09z"/>
+                            <path fill="#EA4335" d="M12.255 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C18.205 1.19 15.495 0 12.255 0c-4.69 0-8.74 2.7-10.71 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/>
+                        </svg>
+                        <span class="iw-btn-label">Continue with Google</span>
+                    </button>
+
+                    <button type="button" id="otpLoginBtn" class="iw-secondary-btn">
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <rect x="3" y="5" width="18" height="14" rx="3"/>
+                            <path d="M7 12h.01M10.5 12h.01M14 12h.01M17.5 12h.01"/>
+                        </svg>
+                        <span class="iw-btn-label">Log in with OTP</span>
+                    </button>
+                </div>
+
+                <p class="signup-text iw-switch-text">
+                    Don't have an account?
+                    <a href="signup.html" id="signupLink" class="iw-link-accent">Sign up</a>
+                </p>
+            </div>
+
+            <!-- =====================
+                 VIEW 2: SIGN UP
+                 ===================== -->
+            <div class="iw-auth-panel" id="signupPanel" hidden>
+                <h1 class="iw-auth-title">Create your account</h1>
+                <p class="subtitle iw-auth-subtitle">Join inware in seconds</p>
+
+                <form id="signupForm" novalidate>
+
+                    <div class="input-group iw-field-group">
+                        <label for="signupName">Full Name</label>
+                        <div class="iw-smart-input-wrap" id="signupNameWrap">
+                            <span class="iw-input-leading-icon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+                                    <circle cx="12" cy="8" r="4"/>
+                                    <path d="M4 20c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/>
+                                </svg>
+                            </span>
+                            <input
+                                type="text"
+                                id="signupName"
+                                placeholder="Your full name"
+                                autocomplete="name"
+                                required
+                            >
+                        </div>
+                        <p class="iw-inline-error" id="signupNameError" role="alert" hidden></p>
+                    </div>
+
+                    <div class="input-group iw-field-group">
+                        <div class="iw-label-row">
+                            <label for="signupUsername">Username</label>
+                            <span class="iw-username-status" id="usernameAvailability" role="status" aria-live="polite" hidden></span>
+                        </div>
+                        <div class="iw-smart-input-wrap" id="signupUsernameWrap">
+                            <span class="iw-input-leading-icon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+                                    <circle cx="12" cy="12" r="4"/>
+                                    <path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-4 8"/>
+                                </svg>
+                            </span>
+                            <input
+                                type="text"
+                                id="signupUsername"
+                                placeholder="choose.a.handle"
+                                autocomplete="username"
+                                autocapitalize="none"
+                                spellcheck="false"
+                                required
+                            >
+                            <span class="iw-availability-icon" id="usernameStatusIcon" aria-hidden="true" hidden></span>
+                        </div>
+                        <p class="iw-inline-error" id="signupUsernameError" role="alert" hidden></p>
+                    </div>
+
+                    <div class="input-group iw-field-group">
+                        <label for="signupContact">Email or phone number</label>
+                        <div class="iw-smart-input-wrap" id="signupContactWrap">
+                            <span class="iw-input-leading-icon" id="signupContactIcon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+                                    <rect x="2" y="4" width="20" height="16" rx="3"/>
+                                    <path d="m2 7 10 6 10-6"/>
+                                </svg>
+                            </span>
+                            <input
+                                type="text"
+                                id="signupContact"
+                                placeholder="you@domain.com or +1 555 010 2026"
+                                autocomplete="email"
+                                autocapitalize="none"
+                                spellcheck="false"
+                                required
+                            >
+                            <span class="iw-detect-badge" id="signupContactBadge" hidden></span>
+                        </div>
+                        <p class="iw-inline-error" id="signupContactError" role="alert" hidden></p>
+                    </div>
+
+                    <div class="input-group iw-field-group">
+                        <div class="iw-label-row">
+                            <label for="signupPassword">Password</label>
+                            <span class="iw-caps-badge" id="signupCapsWarning" role="status" hidden>
+                                <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M12 4l-7 7h4v5h6v-5h4l-7-7z"/>
+                                    <line x1="8" y1="20" x2="16" y2="20"/>
+                                </svg>
+                                <span>CAPS LOCK ON</span>
+                            </span>
+                        </div>
+                        <div class="password-input-wrapper iw-smart-input-wrap" id="signupPasswordWrap">
+                            <span class="iw-input-leading-icon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+                                    <rect x="4" y="11" width="16" height="9" rx="2"/>
+                                    <path d="M8 11V7a4 4 0 0 1 8 0v4"/>
+                                </svg>
+                            </span>
+                            <input
+                                type="password"
+                                id="signupPassword"
+                                placeholder="Create a strong password"
+                                autocomplete="new-password"
+                                minlength="6"
+                                required
+                            >
+                            <button
+                                type="button"
+                                id="toggleSignupPassword"
+                                class="password-toggle-btn"
+                                aria-label="Show password"
+                                aria-pressed="false"
+                                title="Show password"
+                            >
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" class="iw-icon iw-icon-eye" aria-hidden="true">
+                                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                                    <circle cx="12" cy="12" r="3"/>
+                                </svg>
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" class="iw-icon iw-icon-eye-off" aria-hidden="true">
+                                    <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/>
+                                    <line x1="1" y1="1" x2="23" y2="23"/>
+                                </svg>
+                            </button>
+                        </div>
+
+                        <!-- Password Strength Meter -->
+                        <div class="iw-strength-meter" id="signupStrength" data-score="0" aria-live="polite">
+                            <div class="iw-strength-bars" aria-hidden="true">
+                                <span></span>
+                                <span></span>
+                                <span></span>
+                                <span></span>
+                            </div>
+                            <span class="iw-strength-label" id="signupStrengthLabel">Use 8+ chars with a number &amp; symbol</span>
+                        </div>
+                        <p class="iw-inline-error" id="signupPasswordError" role="alert" hidden></p>
+                    </div>
+
+                    <button type="submit" id="signupSubmitBtn" class="login-button iw-primary-btn">
+                        <span class="iw-btn-spinner" aria-hidden="true"></span>
+                        <span class="iw-btn-label">Create account</span>
+                    </button>
+
+                </form>
+
+                <p id="signupMessage" class="iw-form-message" role="status" aria-live="polite"></p>
+
+                <div class="divider iw-divider">
+                    <span>OR</span>
+                </div>
+
+                <p class="signup-text iw-switch-text">
+                    Already have an account?
+                    <a href="#" id="backToLoginLink" class="iw-link-accent">Log in</a>
+                </p>
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- =============================
+         OTP & FORGOT PASSWORD MODAL
+         ============================= -->
+    <div class="iw-modal-backdrop" id="otpModalBackdrop" hidden>
+        <div class="iw-modal-card" id="otpModalCard" role="dialog" aria-modal="true" aria-labelledby="otpModalTitle">
+            <button type="button" class="iw-modal-close" id="otpModalClose" aria-label="Close modal">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <line x1="18" y1="6" x2="6" y2="18"/>
+                    <line x1="6" y1="6" x2="18" y2="18"/>
+                </svg>
+            </button>
+
+            <div class="iw-modal-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                    <path d="m9 12 2 2 4-4"/>
+                </svg>
+            </div>
+
+            <h2 class="iw-modal-title" id="otpModalTitle">Verify with OTP</h2>
+            <p class="iw-modal-subtitle" id="otpModalSubtitle">Enter your phone number or email to receive a 6-digit code.</p>
+
+            <!-- Step 1: Destination input -->
+            <form id="otpDestinationForm" novalidate>
+                <div class="input-group iw-field-group">
+                    <label for="otpDestinationInput">Phone number, username, or email</label>
+                    <div class="iw-smart-input-wrap" id="otpDestWrap">
+                        <span class="iw-input-leading-icon" id="otpDestIcon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="2" y="4" width="20" height="16" rx="3"/>
+                                <path d="m2 7 10 6 10-6"/>
+                            </svg>
+                        </span>
+                        <input
+                            type="text"
+                            id="otpDestinationInput"
+                            placeholder="name@domain.com or +1 555 010 2026"
+                            autocapitalize="none"
+                            spellcheck="false"
+                        >
+                        <span class="iw-detect-badge" id="otpDestBadge" hidden></span>
+                    </div>
+                    <p class="iw-inline-error" id="otpDestError" role="alert" hidden></p>
+                </div>
+                <button type="submit" id="otpSendBtn" class="login-button iw-primary-btn">
+                    <span class="iw-btn-spinner" aria-hidden="true"></span>
+                    <span class="iw-btn-label">Send code</span>
+                </button>
+            </form>
+
+            <!-- Step 2: 6-Digit Auto-Advancing OTP Verification -->
+            <form id="otpVerifyForm" novalidate hidden>
+                <div class="iw-otp-dest-summary">
+                    <span id="otpDestDisplay"></span>
+                    <button type="button" id="otpChangeDestBtn" class="iw-text-btn">Change</button>
+                </div>
+
+                <div class="iw-otp-inputs iw-otp-inputs-6" role="group" aria-label="6-digit verification code">
+                    <input type="text" class="iw-otp-digit" inputmode="numeric" maxlength="1" pattern="[0-9]" autocomplete="one-time-code" aria-label="Digit 1">
+                    <input type="text" class="iw-otp-digit" inputmode="numeric" maxlength="1" pattern="[0-9]" aria-label="Digit 2">
+                    <input type="text" class="iw-otp-digit" inputmode="numeric" maxlength="1" pattern="[0-9]" aria-label="Digit 3">
+                    <input type="text" class="iw-otp-digit" inputmode="numeric" maxlength="1" pattern="[0-9]" aria-label="Digit 4">
+                    <input type="text" class="iw-otp-digit" inputmode="numeric" maxlength="1" pattern="[0-9]" aria-label="Digit 5">
+                    <input type="text" class="iw-otp-digit" inputmode="numeric" maxlength="1" pattern="[0-9]" aria-label="Digit 6">
+                </div>
+
+                <p class="iw-otp-demo-hint" id="otpStatusHint">Code sent! Please check your email or phone.</p>
+                <p class="iw-inline-error iw-otp-error" id="otpCodeError" role="alert" hidden></p>
+
+                <button type="submit" id="otpVerifyBtn" class="login-button iw-primary-btn">
+                    <span class="iw-btn-spinner" aria-hidden="true"></span>
+                    <span class="iw-btn-label">Verify &amp; continue</span>
+                </button>
+
+                <div class="iw-otp-resend-row">
+                    <span id="otpTimerLabel" class="tabular-nums">Resend code in 0:30</span>
+                    <button type="button" id="otpResendBtn" class="iw-text-btn" disabled>Resend code</button>
+                </div>
+            </form>
+
+            <!-- Step 3: Set New Password (for Forgot password? flow) -->
+            <form id="otpResetForm" novalidate hidden>
+                <div class="input-group iw-field-group">
+                    <label for="resetNewPassword">New password</label>
+                    <div class="password-input-wrapper iw-smart-input-wrap" id="resetNewPwWrap">
+                        <span class="iw-input-leading-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="4" y="11" width="16" height="9" rx="2"/>
+                                <path d="M8 11V7a4 4 0 0 1 8 0v4"/>
+                            </svg>
+                        </span>
+                        <input type="password" id="resetNewPassword" placeholder="Minimum 6 characters" autocomplete="new-password" minlength="6" required>
+                        <button type="button" id="toggleResetPassword" class="password-toggle-btn" aria-label="Show password" aria-pressed="false">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" class="iw-icon iw-icon-eye" aria-hidden="true">
+                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                                <circle cx="12" cy="12" r="3"/>
+                            </svg>
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" class="iw-icon iw-icon-eye-off" aria-hidden="true">
+                                <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/>
+                                <line x1="1" y1="1" x2="23" y2="23"/>
+                            </svg>
+                        </button>
+                    </div>
+                    <div class="iw-strength-meter" id="resetStrength" data-score="0">
+                        <div class="iw-strength-bars" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+                        <span class="iw-strength-label" id="resetStrengthLabel">Choose a strong password</span>
+                    </div>
+                    <p class="iw-inline-error" id="resetPwError" role="alert" hidden></p>
+                </div>
+
+                <div class="input-group iw-field-group">
+                    <label for="resetConfirmPassword">Confirm password</label>
+                    <div class="iw-smart-input-wrap" id="resetConfirmWrap">
+                        <span class="iw-input-leading-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="20 6 9 17 4 12"/>
+                            </svg>
+                        </span>
+                        <input type="password" id="resetConfirmPassword" placeholder="Re-enter your new password" autocomplete="new-password" required>
+                    </div>
+                    <p class="iw-inline-error" id="resetConfirmError" role="alert" hidden></p>
+                </div>
+
+                <button type="submit" id="resetSubmitBtn" class="login-button iw-primary-btn">
+                    <span class="iw-btn-spinner" aria-hidden="true"></span>
+                    <span class="iw-btn-label">Update password</span>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- =============================
+         POST-LOGIN FEED PREVIEW
+         ============================= -->
+    <div class="iw-feed-shell" id="feedPreviewView" hidden>
+
+        <!-- Clean 3-zone Top Navigation Bar -->
+        <header class="iw-feed-topbar">
+            <div class="iw-feed-brand">
+                <span class="iw-app-icon iw-app-icon-sm" aria-hidden="true">
+                    <svg viewBox="0 0 64 64" width="32" height="32" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <linearGradient id="iwOrbitGradSm" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#e9d5ff"/>
+                                <stop offset="50%" stop-color="#c084fc"/>
+                                <stop offset="100%" stop-color="#f472b6"/>
+                            </linearGradient>
+                        </defs>
+                        <rect x="0" y="0" width="64" height="64" rx="16" fill="#000000"/>
+                        <g transform="rotate(-24 32 32)">
+                            <path d="M 10 32 A 22 9.5 0 0 1 54 32" fill="none" stroke="url(#iwOrbitGradSm)" stroke-width="3" stroke-linecap="round" opacity="0.5"/>
+                        </g>
+                        <circle cx="32" cy="18.2" r="3.6" fill="#ffffff"/>
+                        <rect x="28.6" y="25.6" width="6.8" height="20.4" rx="3.4" fill="#ffffff"/>
+                        <g transform="rotate(-24 32 32)">
+                            <path d="M 54 32 A 22 9.5 0 0 1 10 32" fill="none" stroke="url(#iwOrbitGradSm)" stroke-width="3.2" stroke-linecap="round"/>
+                        </g>
+                    </svg>
+                </span>
+                <span class="iw-wordmark iw-wordmark-sm">inware</span>
+            </div>
+
+            <nav class="iw-feed-nav" aria-label="Preview navigation">
+                <a href="home.html" class="iw-nav-link is-active">Home</a>
+                <a href="search.html" class="iw-nav-link">Explore</a>
+                <a href="reels.html" class="iw-nav-link">Reels</a>
+                <a href="chat.html" class="iw-nav-link">Messages</a>
+            </nav>
+
+            <div class="iw-feed-topbar-actions">
+                <div class="iw-user-chip" id="previewUserChip">
+                    <span class="iw-user-chip-avatar" id="previewUserInitial">U</span>
+                    <span class="iw-user-chip-handle" id="previewUserHandle">@member</span>
+                </div>
+                <button type="button" id="previewLogoutBtn" class="iw-logout-btn">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+                        <polyline points="16 17 21 12 16 7"/>
+                        <line x1="21" y1="12" x2="9" y2="12"/>
+                    </svg>
+                    <span>Log out</span>
+                </button>
+            </div>
+        </header>
+
+        <div class="iw-feed-main">
+
+            <!-- Welcome Context Line -->
+            <div class="iw-feed-welcome-row">
+                <div>
+                    <h2 class="iw-feed-welcome-title" id="previewWelcomeTitle">Welcome back</h2>
+                    <p class="iw-feed-welcome-sub" id="previewWelcomeSub">Signed in · Dark-mode feed preview</p>
+                </div>
+                <a href="home.html" class="iw-open-app-link" id="openFullAppLink">
+                    <span>Open full feed</span>
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <line x1="5" y1="12" x2="19" y2="12"/>
+                        <polyline points="12 5 19 12 12 19"/>
+                    </svg>
+                </a>
+            </div>
+
+            <!-- Stories Row -->
+            <section class="iw-stories-strip" aria-label="Stories" id="previewStoriesRow"></section>
+
+            <!-- Feed Posts Container -->
+            <section class="iw-posts-stack" id="previewPostsStack" aria-label="Feed preview"></section>
+
+        </div>
+    </div>
+
+    <!-- Story Quick Preview Lightbox -->
+    <div class="iw-story-lightbox" id="storyLightbox" hidden role="dialog" aria-modal="true" aria-label="Story preview">
+        <div class="iw-story-lightbox-card">
+            <div class="iw-story-progress"><div class="iw-story-progress-bar" id="storyProgressBar"></div></div>
+            <div class="iw-story-lightbox-head">
+                <div class="iw-story-lightbox-user">
+                    <img id="storyLightboxAvatar" src="" alt="" referrerpolicy="no-referrer">
+                    <div>
+                        <strong id="storyLightboxName"></strong>
+                        <span id="storyLightboxTime"></span>
+                    </div>
+                </div>
+                <button type="button" class="iw-modal-close iw-story-close" id="storyLightboxClose" aria-label="Close story">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <line x1="18" y1="6" x2="6" y2="18"/>
+                        <line x1="6" y1="6" x2="18" y2="18"/>
+                    </svg>
+                </button>
+            </div>
+            <img id="storyLightboxImage" class="iw-story-lightbox-media" src="" alt="" referrerpolicy="no-referrer">
+            <p class="iw-story-lightbox-caption" id="storyLightboxCaption"></p>
+        </div>
+    </div>
+
+    <!-- Non-blocking Toast Banner -->
+    <div class="iw-toast-banner" id="authToast" role="status" aria-live="polite"></div>
+
+    <script type="module" src="app.js"></script>
+</body>
+</html>

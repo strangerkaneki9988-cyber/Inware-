@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    >
+
+    <title>inware - Profile</title>
+
+    <!-- Early Anti-Flash Theme Engine (Zero FOUC) -->
+    <script>
+        (function(){
+            try {
+                var p = localStorage.getItem('inware_theme_preference') || 'system';
+                var d = p === 'dark' || (p === 'system' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+                var t = d ? 'dark' : 'light';
+                document.documentElement.setAttribute('data-theme', t);
+                document.documentElement.setAttribute('data-theme-preference', p);
+                document.documentElement.style.colorScheme = t;
+            } catch(e){}
+        })();
+    </script>
+
+    <!-- PWA & Mobile Web App Metadata -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#05070d">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Inware">
+
+    <!-- Favicons & Touch Icons -->
+    <link rel="icon" type="image/x-icon" href="favicon.ico">
+    <link rel="icon" type="image/png" sizes="48x48" href="favicon.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
+
+    <link rel="stylesheet" href="profile.css">
+    <script src="theme.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+
+
+<body>
+
+    <!-- HEADER -->
+    <header class="profile-header">
+
+        <!-- Back Button (for visited profile or subviews) -->
+        <button id="backBtn" class="back-btn" aria-label="Back">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" class="iw-icon iw-icon-arrow-left" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+        </button>
+
+        <!-- Plus/Create Button (Own profile top-left) -->
+        <button id="profileCreateBtn" class="header-icon-btn profile-create-btn" title="Create Post" aria-label="Create Post" style="display: none;">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" class="iw-icon iw-icon-plus" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        </button>
+
+        <!-- Center: Title with Lock & Chevron for own profile -->
+        <div id="profileHeaderCenter" class="profile-header-center">
+            <span id="profileHeaderLock" class="header-lock-icon" style="display: none;" aria-hidden="true">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="iw-icon iw-icon-lock"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            </span>
+            <h1 id="profileHeaderTitle">Profile</h1>
+            <span id="profileHeaderChevron" class="header-chevron-icon" style="display: none;" aria-hidden="true">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="iw-icon iw-icon-chevron-down"><polyline points="6 9 12 15 18 9"/></svg>
+            </span>
+        </div>
+
+        <div class="profile-header-actions">
+
+            <button
+                id="adminPanelBtn"
+                class="header-icon-btn"
+                style="display:none;"
+                title="Admin Panel"
+                aria-label="Admin Panel"
+            >
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" class="iw-icon iw-icon-crown" aria-hidden="true"><path d="M2 4l3 12h14l3-12-6 7-4-7-4 7-6-7zm3 16h14v2H5z" fill="currentColor"/></svg>
+            </button>
+
+            <!-- Notifications Button with Live Unread Counter Badge (Own profile) -->
+            <button
+                id="profileNotificationBtn"
+                class="header-icon-btn notification-btn"
+                title="Notifications"
+                aria-label="Notifications"
+                style="display: none;"
+            >
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" class="iw-icon iw-icon-bell" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                <span id="profileUnreadBadge" class="notification-badge" style="display: none;">0</span>
+            </button>
+
+            <!-- Hamburger Button for Settings and Activity (Own profile) -->
+            <button
+                id="profileHamburgerBtn"
+                class="header-icon-btn hamburger-btn"
+                title="Settings & Activity"
+                aria-label="Settings and activity"
+                style="display: none;"
+            >
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" class="iw-icon iw-icon-menu" aria-hidden="true"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+            </button>
+
+            <!-- Kept in DOM for backward compatibility -->
+            <button
+                id="logoutBtn"
+                class="header-icon-btn logout-icon"
+                title="Logout"
+                aria-label="Logout"
+                style="display: none;"
+            >
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" class="iw-icon iw-icon-logout" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+            </button>
+
+            <!-- Profile options menu (Other profile) -->
+            <button
+                id="profileOptionsBtn"
+                class="header-icon-btn"
+                type="button"
+                aria-label="Profile options"
+                aria-expanded="false"
+            >
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" class="iw-icon iw-icon-more-horizontal" aria-hidden="true"><circle cx="12" cy="12" r="1.5" fill="currentColor"/><circle cx="19" cy="12" r="1.5" fill="currentColor"/><circle cx="5" cy="12" r="1.5" fill="currentColor"/></svg>
+            </button>
+
+        </div>
+
+        <div id="profileOptionsMenu" class="profile-options-menu" hidden>
+            <button id="profileMenuShareBtn" type="button">Share profile</button>
+        </div>
+
+    </header>
+
+
+    <!-- PROFILE MAIN VIEW -->
+
+    <main id="profileView" class="profile-container">
+        <section class="profile-hero">
+            <div class="profile-avatar-wrap">
+                <div class="profile-avatar" id="profileAvatar" aria-label="Profile avatar">U</div>
+                <button id="avatarUploadBtn" class="avatar-upload-btn" type="button" aria-label="Change profile picture" hidden>
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="iw-icon iw-icon-plus" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+                </button>
+                <input id="avatarFileInput" type="file" accept="image/jpeg,image/png,image/webp,image/gif" hidden>
+            </div>
+
+            <section class="profile-stats" aria-label="Profile statistics">
+                <div class="stat"><strong id="postsCount">0</strong><span>Posts</span></div>
+                <button class="stat stat-button" id="followersStat" type="button"><strong id="followersCount">0</strong><span>Followers</span></button>
+                <button class="stat stat-button" id="followingStat" type="button"><strong id="followingCount">0</strong><span>Following</span></button>
+            </section>
+
+            <div class="profile-details">
+                <h2 id="profileName">User Name</h2>
+                <p id="profileUsername">@username</p>
+                <p id="profileBio" hidden></p>
+            </div>
+
+            <div id="profileAction" class="profile-action"></div>
+        </section>
+
+        <!-- "Complete your profile" Carousel (Own profile) -->
+        <section id="profileCompletionSection" class="profile-completion-section" style="display: none;">
+            <div class="completion-header">
+                <div class="completion-title-group">
+                    <h4>Complete your profile</h4>
+                    <span id="completionProgressText" class="completion-progress-badge">0 of 3 complete</span>
+                </div>
+            </div>
+            <div id="completionCards" class="completion-cards-carousel" role="region" aria-label="Profile completion steps">
+                <!-- Generated by JS -->
+            </div>
+        </section>
+
+        <!-- Profile Tabs -->
+        <nav class="profile-tabs-nav" id="profileTabsNav" aria-label="Profile content tabs">
+            <button class="tab-btn is-active" data-tab="grid" id="tabBtnGrid" aria-label="Posts grid" type="button">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" class="iw-icon iw-icon-grid" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
+            </button>
+            <button class="tab-btn" data-tab="reposts" id="tabBtnReposts" aria-label="Reposts" type="button">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" class="iw-icon iw-icon-repeat" aria-hidden="true"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+            </button>
+            <button class="tab-btn" data-tab="tagged" id="tabBtnTagged" aria-label="Tagged posts" type="button">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" class="iw-icon iw-icon-tag" aria-hidden="true"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+            </button>
+            <div class="tabs-active-indicator" id="tabsActiveIndicator"></div>
+        </nav>
+
+        <!-- Tab Content 1: Posts Grid -->
+        <section class="posts-section" id="tabContentGrid">
+            <h3 class="sr-only">Posts</h3>
+            <div id="userPosts" class="user-posts"><div class="empty-posts">Loading posts...</div></div>
+            <div id="emptyPostsPrompt" class="empty-posts-prompt" style="display: none;">
+                <div class="empty-posts-icon">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="iw-icon iw-icon-camera" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+                </div>
+                <h4>Share Photos</h4>
+                <p>When you share photos, they will appear on your profile.</p>
+                <button id="createFirstPostBtn" class="primary-profile-btn create-first-post-btn" type="button">Share your first photo</button>
+            </div>
+        </section>
+
+        <!-- Tab Content 2: Reposts -->
+        <section class="tab-content-panel" id="tabContentReposts" style="display: none;">
+            <div class="tab-empty-state">
+                <div class="tab-empty-icon">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="iw-icon iw-icon-repeat" aria-hidden="true"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+                </div>
+                <h4>No Reposts Yet</h4>
+                <p>When you repost posts and reels, they will appear right here for your followers to discover.</p>
+            </div>
+        </section>
+
+        <!-- Tab Content 3: Tagged -->
+        <section class="tab-content-panel" id="tabContentTagged" style="display: none;">
+            <div class="tab-empty-state">
+                <div class="tab-empty-icon">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="iw-icon iw-icon-tag" aria-hidden="true"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+                </div>
+                <h4>Photos and Videos of You</h4>
+                <p>When people tag you in photos and videos, they'll appear here.</p>
+            </div>
+        </section>
+    </main>
+
+    <!-- EDIT PROFILE SUBVIEW -->
+    <main id="editProfileView" class="profile-subview" hidden>
+        <form id="editProfileForm" class="edit-profile-form">
+            <div class="edit-avatar-section">
+                <div class="profile-avatar" id="editProfileAvatar">U</div>
+                <strong>Edit Picture</strong>
+                <button id="editAvatarBtn" class="secondary-profile-btn" type="button">Change Avatar</button>
+            </div>
+            <label class="profile-field">Name<input id="editNameInput" type="text" maxlength="80" autocomplete="name"></label>
+            <label class="profile-field">Username<input id="editUsernameInput" type="text" maxlength="30" autocomplete="username" spellcheck="false"></label>
+            <label class="profile-field">Bio<textarea id="editBioInput" rows="4" maxlength="300"></textarea></label>
+            <p id="editProfileMessage" class="profile-form-message" aria-live="polite"></p>
+            <button id="saveProfileBtn" class="primary-profile-btn" type="submit">Save</button>
+        </form>
+    </main>
+
+    <!-- CONNECTIONS SUBVIEW -->
+    <main id="connectionsView" class="profile-subview" hidden>
+        <label class="connections-search"><span aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" class="iw-icon iw-icon-search" aria-hidden="true"><circle cx="11" cy="11" r="7.25"/><path d="M16.5 16.5L21 21"/></svg></span><input id="connectionsSearchInput" type="search" placeholder="Search people..." autocomplete="off"></label>
+        <div id="connectionsList" class="connections-list"><div class="empty-posts">Loading...</div></div>
+    </main>
+
+    <!-- SETTINGS & ACTIVITY FULLSCREEN VIEW -->
+    <section id="settingsView" class="settings-view" hidden aria-hidden="true">
+        <header class="settings-header">
+            <button id="settingsBackBtn" class="back-btn" aria-label="Back to profile">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" class="iw-icon iw-icon-arrow-left" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+            </button>
+            <h2>Settings and activity</h2>
+            <div class="settings-header-spacer"></div>
+        </header>
+
+        <div class="settings-body">
+            <!-- Search bar -->
+            <div class="settings-search-wrap">
+                <span class="settings-search-icon" aria-hidden="true">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" class="iw-icon iw-icon-search"><circle cx="11" cy="11" r="7.25"/><path d="M16.5 16.5L21 21"/></svg>
+                </span>
+                <input id="settingsSearchInput" type="search" placeholder="Search settings..." autocomplete="off">
+            </div>
+
+            <!-- Categories -->
+            <div id="settingsCategories" class="settings-categories">
+                <!-- Group 1: Your account -->
+                <div class="settings-group" data-category="account">
+                    <h3 class="settings-group-title">Your account</h3>
+                    <div class="settings-list">
+                        <div class="settings-row" data-action="account-center" data-title="Accounts Center" role="button" tabindex="0">
+                            <span class="settings-row-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" class="iw-icon iw-icon-user"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>
+                            <div class="settings-row-info">
+                                <span class="settings-row-label">Accounts Center</span>
+                                <span class="settings-row-desc">Password, security, personal details</span>
+                            </div>
+                            <span class="settings-row-arrow"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="iw-icon iw-icon-chevron-right"><polyline points="9 18 15 12 9 6"/></svg></span>
+                        </div>
+                        <div class="settings-row" data-action="password-security" data-title="Password and security" role="button" tabindex="0">
+                            <span class="settings-row-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" class="iw-icon iw-icon-shield"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span>
+                            <div class="settings-row-info">
+                                <span class="settings-row-label">Password and security</span>
+                                <span class="settings-row-desc">Reset credentials and update password</span>
+                            </div>
+                            <span class="settings-row-arrow"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="iw-icon iw-icon-chevron-right"><polyline points="9 18 15 12 9 6"/></svg></span>
+                        </div>
+                        <div class="settings-row" data-action="edit-profile" data-title="Personal details" role="button" tabindex="0">
+                            <span class="settings-row-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" class="iw-icon iw-icon-edit"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></svg></span>
+                            <div class="settings-row-info">
+                                <span class="settings-row-label">Personal details</span>
+                                <span class="settings-row-desc">Edit name, username, and bio</span>
+                            </div>
+                            <span class="settings-row-arrow"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="iw-icon iw-icon-chevron-right"><polyline points="9 18 15 12 9 6"/></svg></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Group 2: How you use Inware -->
+                <div class="settings-group" data-category="usage">
+                    <h3 class="settings-group-title">How you use Inware</h3>
+                    <div class="settings-list">
+                        <div class="settings-row" data-action="saved-posts" data-title="Saved" role="button" tabindex="0">
+                            <span class="settings-row-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" class="iw-icon iw-icon-bookmark"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg></span>
+                            <div class="settings-row-info">
+                                <span class="settings-row-label">Saved</span>
+                                <span class="settings-row-desc">Bookmarks and saved collections</span>
+                            </div>
+                            <span class="settings-row-arrow"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="iw-icon iw-icon-chevron-right"><polyline points="9 18 15 12 9 6"/></svg></span>
+                        </div>
+                        <div class="settings-row" data-action="archive" data-title="Archive" role="button" tabindex="0">
+                            <span class="settings-row-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" class="iw-icon iw-icon-archive"><polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/><line x1="10" y1="12" x2="14" y2="12"/></svg></span>
+                            <div class="settings-row-info">
+                                <span class="settings-row-label">Archive</span>
+                                <span class="settings-row-desc">Stories and hidden posts archive</span>
+                            </div>
+                            <span class="settings-row-arrow"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="iw-icon iw-icon-chevron-right"><polyline points="9 18 15 12 9 6"/></svg></span>
+                        </div>
+                        <div class="settings-row" data-action="time-spent" data-title="Your activity" role="button" tabindex="0">
+                            <span class="settings-row-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" class="iw-icon iw-icon-clock"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></span>
+                            <div class="settings-row-info">
+                                <span class="settings-row-label">Your activity</span>
+                                <span class="settings-row-desc">Time spent, interactions and history</span>
+                            </div>
+                            <span class="settings-row-arrow"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="iw-icon iw-icon-chevron-right"><polyline points="9 18 15 12 9 6"/></svg></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Group 3: Who can see your content -->
+                <div class="settings-group" data-category="privacy">
+                    <h3 class="settings-group-title">Who can see your content</h3>
+                    <div class="settings-list">
+                        <div class="settings-row" data-action="account-privacy" data-title="Account privacy" role="button" tabindex="0">
+                            <span class="settings-row-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" class="iw-icon iw-icon-lock"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span>
+                            <div class="settings-row-info">
+                                <span class="settings-row-label">Account privacy</span>
+                                <span class="settings-row-desc">Public account</span>
+                            </div>
+                            <span class="settings-row-arrow"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="iw-icon iw-icon-chevron-right"><polyline points="9 18 15 12 9 6"/></svg></span>
+                        </div>
+                        <div class="settings-row" data-action="close-friends" data-title="Close Friends" role="button" tabindex="0">
+                            <span class="settings-row-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" class="iw-icon iw-icon-star"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></span>
+                            <div class="settings-row-info">
+                                <span class="settings-row-label">Close Friends</span>
+                                <span class="settings-row-desc">Share stories with chosen friends</span>
+                            </div>
+                            <span class="settings-row-arrow"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="iw-icon iw-icon-chevron-right"><polyline points="9 18 15 12 9 6"/></svg></span>
+                        </div>
+                        <div class="settings-row" data-action="blocked-users" data-title="Blocked" role="button" tabindex="0">
+                            <span class="settings-row-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" class="iw-icon iw-icon-block"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg></span>
+                            <div class="settings-row-info">
+                                <span class="settings-row-label">Blocked</span>
+                                <span class="settings-row-desc">Manage blocked accounts</span>
+                            </div>
+                            <span class="settings-row-arrow"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="iw-icon iw-icon-chevron-right"><polyline points="9 18 15 12 9 6"/></svg></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Group 4: How others can interact -->
+                <div class="settings-group" data-category="interactions">
+                    <h3 class="settings-group-title">How others can interact</h3>
+                    <div class="settings-list">
+                        <div class="settings-row" data-action="messages-replies" data-title="Messages and story replies" role="button" tabindex="0">
+                            <span class="settings-row-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" class="iw-icon iw-icon-send"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg></span>
+                            <div class="settings-row-info">
+                                <span class="settings-row-label">Messages and story replies</span>
+                                <span class="settings-row-desc">Control who can send you direct messages</span>
+                            </div>
+                            <span class="settings-row-arrow"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="iw-icon iw-icon-chevron-right"><polyline points="9 18 15 12 9 6"/></svg></span>
+                        </div>
+                        <div class="settings-row" data-action="tags-mentions" data-title="Tags and mentions" role="button" tabindex="0">
+                            <span class="settings-row-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" class="iw-icon iw-icon-tag"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg></span>
+                            <div class="settings-row-info">
+                                <span class="settings-row-label">Tags and mentions</span>
+                                <span class="settings-row-desc">Allow tags from everyone</span>
+                            </div>
+                            <span class="settings-row-arrow"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="iw-icon iw-icon-chevron-right"><polyline points="9 18 15 12 9 6"/></svg></span>
+                        </div>
+                        <div class="settings-row" data-action="hidden-words" data-title="Hidden Words and comments" role="button" tabindex="0">
+                            <span class="settings-row-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" class="iw-icon iw-icon-eye-off"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg></span>
+                            <div class="settings-row-info">
+                                <span class="settings-row-label">Hidden Words and comments</span>
+                                <span class="settings-row-desc">Hide offensive comments and keywords</span>
+                            </div>
+                            <span class="settings-row-arrow"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="iw-icon iw-icon-chevron-right"><polyline points="9 18 15 12 9 6"/></svg></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Group 5: What you see -->
+                <div class="settings-group" data-category="feed">
+                    <h3 class="settings-group-title">What you see</h3>
+                    <div class="settings-list">
+                        <div class="settings-row" data-action="favorites" data-title="Favorites" role="button" tabindex="0">
+                            <span class="settings-row-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" class="iw-icon iw-icon-star"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></span>
+                            <div class="settings-row-info">
+                                <span class="settings-row-label">Favorites</span>
+                                <span class="settings-row-desc">Prioritize posts from favored creators</span>
+                            </div>
+                            <span class="settings-row-arrow"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="iw-icon iw-icon-chevron-right"><polyline points="9 18 15 12 9 6"/></svg></span>
+                        </div>
+                        <div class="settings-row" data-action="muted-accounts" data-title="Muted accounts" role="button" tabindex="0">
+                            <span class="settings-row-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" class="iw-icon iw-icon-volume-x"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg></span>
+                            <div class="settings-row-info">
+                                <span class="settings-row-label">Muted accounts</span>
+                                <span class="settings-row-desc">Manage accounts whose posts are muted</span>
+                            </div>
+                            <span class="settings-row-arrow"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="iw-icon iw-icon-chevron-right"><polyline points="9 18 15 12 9 6"/></svg></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Group 6: Your app and media -->
+                <div class="settings-group" data-category="media">
+                    <h3 class="settings-group-title">Your app and media</h3>
+                    <div class="settings-list">
+                        <div class="settings-row" data-action="notifications-hub" data-title="Notifications" role="button" tabindex="0">
+                            <span class="settings-row-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" class="iw-icon iw-icon-bell"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 0 1-3.46 0"/></svg></span>
+                            <div class="settings-row-info">
+                                <span class="settings-row-label">Notifications</span>
+                                <span class="settings-row-desc">Push alerts and notifications inbox</span>
+                            </div>
+                            <span class="settings-row-arrow"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="iw-icon iw-icon-chevron-right"><polyline points="9 18 15 12 9 6"/></svg></span>
+                        </div>
+                        <div class="settings-row" data-action="theme-display" data-title="Dark mode & theme" role="button" tabindex="0">
+                            <span class="settings-row-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" class="iw-icon iw-icon-palette"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg></span>
+                            <div class="settings-row-info">
+                                <span class="settings-row-label">Dark mode & theme</span>
+                                <span class="settings-row-desc" id="themeStatusDesc">Liquid Glass Cosmic Obsidian (Active)</span>
+                            </div>
+                            <span class="settings-row-arrow"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="iw-icon iw-icon-chevron-right"><polyline points="9 18 15 12 9 6"/></svg></span>
+                        </div>
+                        <div class="settings-row" data-action="media-quality" data-title="Media quality" role="button" tabindex="0">
+                            <span class="settings-row-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" class="iw-icon iw-icon-download"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></span>
+                            <div class="settings-row-info">
+                                <span class="settings-row-label">Media quality</span>
+                                <span class="settings-row-desc">Upload at highest resolution</span>
+                            </div>
+                            <span class="settings-row-arrow"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="iw-icon iw-icon-chevron-right"><polyline points="9 18 15 12 9 6"/></svg></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Group 7: Support & About -->
+                <div class="settings-group" data-category="support">
+                    <h3 class="settings-group-title">Support & About</h3>
+                    <div class="settings-list">
+                        <div class="settings-row" data-action="help-center" data-title="Help Center" role="button" tabindex="0">
+                            <span class="settings-row-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" class="iw-icon iw-icon-help-circle"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></span>
+                            <div class="settings-row-info">
+                                <span class="settings-row-label">Help Center</span>
+                                <span class="settings-row-desc">Community guidelines, safety and support</span>
+                            </div>
+                            <span class="settings-row-arrow"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="iw-icon iw-icon-chevron-right"><polyline points="9 18 15 12 9 6"/></svg></span>
+                        </div>
+                        <div class="settings-row" data-action="about-inware" data-title="About Inware" role="button" tabindex="0">
+                            <span class="settings-row-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" class="iw-icon iw-icon-info"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg></span>
+                            <div class="settings-row-info">
+                                <span class="settings-row-label">About Inware</span>
+                                <span class="settings-row-desc">Version 2.4.0, Privacy Policy, Terms</span>
+                            </div>
+                            <span class="settings-row-arrow"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="iw-icon iw-icon-chevron-right"><polyline points="9 18 15 12 9 6"/></svg></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Group 8: Login -->
+                <div class="settings-group" data-category="login">
+                    <h3 class="settings-group-title">Login</h3>
+                    <div class="settings-list">
+                        <div class="settings-row settings-row-logout" id="settingsLogoutRow" role="button" tabindex="0">
+                            <span class="settings-row-icon logout-icon-red"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" class="iw-icon iw-icon-logout"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg></span>
+                            <div class="settings-row-info">
+                                <span class="settings-row-label text-danger">Log out</span>
+                                <span class="settings-row-desc">End your active session securely</span>
+                            </div>
+                            <span class="settings-row-arrow"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="iw-icon iw-icon-chevron-right"><polyline points="9 18 15 12 9 6"/></svg></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SETTINGS DETAIL FULLSCREEN VIEW -->
+    <section id="settingsDetailView" class="settings-detail-view" hidden aria-hidden="true">
+        <header class="settings-header">
+            <button id="settingsDetailBackBtn" class="back-btn" aria-label="Back to settings">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" class="iw-icon iw-icon-arrow-left" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+            </button>
+            <h2 id="settingsDetailTitle">Settings</h2>
+            <div class="settings-header-spacer"></div>
+        </header>
+        <div id="settingsDetailContent" class="settings-detail-content">
+            <!-- Populated dynamically based on clicked item -->
+        </div>
+    </section>
+
+    <div id="profileToast" class="profile-toast" role="status" aria-live="polite"></div>
+
+    <script type="module" src="profile.js"></script>
+
+</body>
+
+</html>

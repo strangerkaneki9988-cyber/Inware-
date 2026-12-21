@@ -1,0 +1,635 @@
+/* ==========================================================================
+   INWARE - GLOBAL LIQUID GLASS & COSMIC SPATIAL DESIGN SYSTEM
+   Base Theme, Design Tokens, Spatial Math & Universal Utilities
+   ========================================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+@import "./avatar.css";
+
+:root {
+    /* ----------------------------------------------------------------------
+       1. Base Canvas & Spatial Surfaces (Deep Obsidian & Midnight Navy)
+       ---------------------------------------------------------------------- */
+    --iw-bg-root: #05070d;
+    --iw-bg-canvas: #070a14;
+    --iw-bg-deep: #030408;
+
+    /* Liquid Glass Panels */
+    --iw-glass-base: rgba(13, 18, 32, 0.62);
+    --iw-glass-elevated: rgba(18, 25, 45, 0.72);
+    --iw-glass-hover: rgba(26, 36, 62, 0.82);
+    --iw-glass-card: rgba(15, 21, 38, 0.65);
+    --iw-glass-sheet: rgba(10, 14, 26, 0.88);
+    --iw-glass-modal: rgba(8, 11, 20, 0.92);
+
+    /* Solid Fallbacks & Surface Layers */
+    --iw-surface-solid: #0e1424;
+    --iw-surface-solid-elevated: #151d33;
+    --iw-bg-surface: rgba(15, 21, 38, 0.78);
+    --iw-bg-surface-elevated: rgba(24, 33, 58, 0.88);
+
+    /* Inputs */
+    --iw-bg-input: rgba(11, 16, 29, 0.75);
+    --iw-bg-input-focus: rgba(16, 23, 42, 0.92);
+
+    /* ----------------------------------------------------------------------
+       2. Specular Borders & Inner Glass Highlights
+       ---------------------------------------------------------------------- */
+    --iw-border-subtle: rgba(255, 255, 255, 0.08);
+    --iw-border-glass: rgba(255, 255, 255, 0.12);
+    --iw-border-medium: rgba(255, 255, 255, 0.18);
+    --iw-border-strong: rgba(255, 255, 255, 0.28);
+    --iw-border-accent: rgba(168, 85, 247, 0.45);
+    --iw-border-cosmic: rgba(192, 132, 252, 0.35);
+
+    /* Inner Glass Light Sheen (specular top/left highlight) */
+    --iw-glass-sheen: inset 0 1px 1px 0 rgba(255, 255, 255, 0.14), inset 0 0 0 1px rgba(255, 255, 255, 0.04);
+    --iw-glass-sheen-strong: inset 0 1px 1.5px 0 rgba(255, 255, 255, 0.22), inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+
+    /* ----------------------------------------------------------------------
+       3. Typography (Plus Jakarta Sans & High-Contrast Light)
+       ---------------------------------------------------------------------- */
+    --iw-font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --iw-font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+    --iw-text-primary: #f8fafc;
+    --iw-text-secondary: #94a3b8;
+    --iw-text-tertiary: #64748b;
+    --iw-text-muted: #475569;
+    --iw-text-inverse: #020617;
+    --iw-text-lavender: #ddd6fe;
+
+    /* ----------------------------------------------------------------------
+       4. Cosmic Color Palette & Gradients
+       ---------------------------------------------------------------------- */
+    --iw-violet-core: #8b5cf6;
+    --iw-violet-bright: #a855f7;
+    --iw-violet-soft: #c084fc;
+    --iw-lavender-glow: #e9d5ff;
+    --iw-pink-accent: #ec4899;
+    --iw-cyan-cosmic: #38bdf8;
+
+    /* Gradients & Accent Aliases */
+    --iw-accent-primary: #8b5cf6;
+    --iw-accent-gradient: linear-gradient(135deg, #8b5cf6 0%, #a855f7 50%, #ec4899 100%);
+    --iw-cosmic-glow-gradient: radial-gradient(circle at 50% 0%, rgba(168, 85, 247, 0.22) 0%, rgba(139, 92, 246, 0.08) 50%, transparent 100%);
+    --iw-story-ring-gradient: linear-gradient(135deg, #a855f7 0%, #ec4899 45%, #f97316 100%);
+    --iw-story-ring-seen: linear-gradient(135deg, rgba(255, 255, 255, 0.2) 0%, rgba(255, 255, 255, 0.08) 100%);
+    --iw-glass-tint: linear-gradient(135deg, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0.01) 100%);
+
+    /* Cosmic Radiance / Glows */
+    --iw-glow-violet-sm: 0 0 16px rgba(168, 85, 247, 0.3);
+    --iw-glow-violet-md: 0 0 28px rgba(168, 85, 247, 0.4);
+    --iw-glow-violet-lg: 0 8px 36px rgba(139, 92, 246, 0.5);
+
+    /* Status Colors */
+    --iw-status-success: #10b981;
+    --iw-status-danger: #ef4444;
+    --iw-status-warning: #f59e0b;
+
+    /* ----------------------------------------------------------------------
+       5. Geometry & Radii
+       ---------------------------------------------------------------------- */
+    --iw-radius-xs: 6px;
+    --iw-radius-sm: 10px;
+    --iw-radius-md: 14px;
+    --iw-radius-lg: 20px;
+    --iw-radius-xl: 26px;
+    --iw-radius-full: 9999px;
+
+    /* ----------------------------------------------------------------------
+       6. Spatial Shadows
+       ---------------------------------------------------------------------- */
+    --iw-shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.35);
+    --iw-shadow-md: 0 10px 28px -4px rgba(0, 0, 0, 0.55);
+    --iw-shadow-lg: 0 20px 48px -8px rgba(0, 0, 0, 0.75);
+    --iw-shadow-floating: 0 16px 40px -6px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.1);
+
+    /* ----------------------------------------------------------------------
+       7. Layout & Navigation Dimensions
+       ---------------------------------------------------------------------- */
+    --iw-max-w-feed: 620px;
+    --iw-max-w-card: 440px;
+    --iw-header-h: 62px;
+    --iw-bottom-nav-h: 56px;
+
+    /* Safe Area Inset Helpers */
+    --iw-safe-top: env(safe-area-inset-top, 0px);
+    --iw-safe-bottom: env(safe-area-inset-bottom, 0px);
+
+    /* Transitions */
+    --iw-transition-fast: 0.15s cubic-bezier(0.16, 1, 0.3, 1);
+    --iw-transition-normal: 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    --iw-transition-smooth: 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* --------------------------------------------------------------------------
+   8. Inware Luminous Pearl Glass Light Mode Tokens
+   High-contrast, luminous pearl spatial surfaces, crisp typography & soft glows
+   -------------------------------------------------------------------------- */
+:root[data-theme="light"],
+html[data-theme="light"] {
+    --iw-bg-root: #f8fafc;
+    --iw-bg-canvas: #f1f5f9;
+    --iw-bg-deep: #e2e8f0;
+
+    /* Luminous Pearl Liquid Glass Panels */
+    --iw-glass-base: rgba(255, 255, 255, 0.78);
+    --iw-glass-elevated: rgba(255, 255, 255, 0.88);
+    --iw-glass-hover: rgba(248, 250, 252, 0.95);
+    --iw-glass-card: rgba(255, 255, 255, 0.84);
+    --iw-glass-sheet: rgba(255, 255, 255, 0.92);
+    --iw-glass-modal: rgba(255, 255, 255, 0.96);
+
+    /* Solid Fallbacks & Surface Layers */
+    --iw-surface-solid: #ffffff;
+    --iw-surface-solid-elevated: #f8fafc;
+    --iw-bg-surface: rgba(255, 255, 255, 0.90);
+    --iw-bg-surface-elevated: rgba(248, 250, 252, 0.98);
+    --iw-accent-primary: #7c3aed;
+
+    /* Inputs */
+    --iw-bg-input: rgba(241, 245, 249, 0.88);
+    --iw-bg-input-focus: #ffffff;
+
+    /* Specular Borders & Highlights */
+    --iw-border-subtle: rgba(15, 23, 42, 0.08);
+    --iw-border-glass: rgba(15, 23, 42, 0.12);
+    --iw-border-medium: rgba(15, 23, 42, 0.18);
+    --iw-border-strong: rgba(15, 23, 42, 0.28);
+    --iw-border-accent: rgba(147, 51, 234, 0.45);
+    --iw-border-cosmic: rgba(168, 85, 247, 0.35);
+
+    /* Inner Glass Light Sheen */
+    --iw-glass-sheen: inset 0 1px 1px 0 rgba(255, 255, 255, 0.95), inset 0 0 0 1px rgba(15, 23, 42, 0.04);
+    --iw-glass-sheen-strong: inset 0 1px 1.5px 0 rgba(255, 255, 255, 1), inset 0 0 0 1px rgba(15, 23, 42, 0.08);
+
+    /* Typography */
+    --iw-text-primary: #0f172a;
+    --iw-text-secondary: #475569;
+    --iw-text-tertiary: #64748b;
+    --iw-text-muted: #94a3b8;
+    --iw-text-inverse: #f8fafc;
+    --iw-text-lavender: #6d28d9;
+
+    /* Gradients & Glows */
+    --iw-glass-tint: linear-gradient(135deg, rgba(255, 255, 255, 0.7) 0%, rgba(255, 255, 255, 0.2) 100%);
+    --iw-story-ring-seen: linear-gradient(135deg, rgba(15, 23, 42, 0.22) 0%, rgba(15, 23, 42, 0.08) 100%);
+    --iw-glow-violet-sm: 0 0 16px rgba(147, 51, 234, 0.18);
+    --iw-glow-violet-md: 0 0 28px rgba(147, 51, 234, 0.24);
+    --iw-glow-violet-lg: 0 8px 36px rgba(147, 51, 234, 0.28);
+
+    /* Spatial Shadows */
+    --iw-shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.06);
+    --iw-shadow-md: 0 8px 24px -4px rgba(15, 23, 42, 0.10);
+    --iw-shadow-lg: 0 16px 36px -6px rgba(15, 23, 42, 0.14);
+    --iw-shadow-floating: 0 14px 34px -4px rgba(15, 23, 42, 0.12), 0 0 0 1px rgba(15, 23, 42, 0.08);
+}
+
+/* ==========================================================================
+   Base Reset & Cosmic Viewport
+   ========================================================================== */
+*, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+}
+
+html {
+    background-color: var(--iw-bg-root);
+    color: var(--iw-text-primary);
+    font-family: var(--iw-font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    scroll-behavior: smooth;
+    text-rendering: optimizeLegibility;
+}
+
+body {
+    background-color: var(--iw-bg-root);
+    color: var(--iw-text-primary);
+    font-family: var(--iw-font-sans);
+    min-height: 100vh;
+    min-height: 100dvh;
+    overflow-x: hidden;
+    position: relative;
+}
+
+/* Ambient Cosmic Background Lighting Layer */
+body::before {
+    content: "";
+    position: fixed;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100vw;
+    height: 700px;
+    background: radial-gradient(ellipse 80% 50% at 50% -10%, rgba(139, 92, 246, 0.12) 0%, rgba(59, 130, 246, 0.04) 55%, transparent 100%);
+    pointer-events: none;
+    z-index: 0;
+}
+
+/* Accessible Reduced Motion Support */
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
+
+/* Refined Cosmic Scrollbar */
+::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.16);
+    border-radius: var(--iw-radius-full);
+}
+::-webkit-scrollbar-thumb:hover {
+    background: rgba(168, 85, 247, 0.4);
+}
+
+/* Universal Typography & Utility Helpers */
+.tabular-nums {
+    font-variant-numeric: tabular-nums;
+}
+
+/* Glass Surface Utility Classes */
+.iw-glass-panel {
+    background: var(--iw-glass-base);
+    backdrop-filter: blur(24px) saturate(180%);
+    -webkit-backdrop-filter: blur(24px) saturate(180%);
+    border: 1px solid var(--iw-border-glass);
+    box-shadow: var(--iw-shadow-md), var(--iw-glass-sheen);
+}
+
+@supports not (backdrop-filter: blur(10px)) {
+    .iw-glass-panel {
+        background: var(--iw-surface-solid);
+    }
+}
+
+/* ==========================================================================
+   Universal Native Liquid Glass Icon System & Micro-Interactions
+   ========================================================================== */
+.iw-icon {
+    display: inline-block;
+    vertical-align: middle;
+    flex-shrink: 0;
+    pointer-events: none;
+    transition: transform var(--iw-transition-fast), color var(--iw-transition-fast), fill var(--iw-transition-fast), opacity var(--iw-transition-fast);
+}
+
+.iw-icon-host {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+}
+
+/* Standardized 44x44 Touch Target Icon Buttons */
+.iw-icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border-radius: var(--iw-radius-full);
+    background: transparent;
+    border: 1px solid transparent;
+    color: var(--iw-text-secondary);
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+    transition: background-color var(--iw-transition-fast), border-color var(--iw-transition-fast), color var(--iw-transition-fast), transform var(--iw-transition-fast);
+}
+
+.iw-icon-btn:hover {
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--iw-text-primary);
+}
+
+.iw-icon-btn:active {
+    transform: scale(0.92);
+}
+
+.iw-icon-btn.is-active,
+.iw-icon-btn[aria-pressed="true"] {
+    color: var(--iw-violet-bright);
+}
+
+/* Heart pop animation for like actions */
+@keyframes iwHeartPop {
+    0% { transform: scale(1); }
+    35% { transform: scale(1.38); }
+    65% { transform: scale(0.88); }
+    100% { transform: scale(1); }
+}
+
+.like-btn.liked .iw-icon,
+.like-btn.liked .iw-icon-heart {
+    animation: iwHeartPop 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    color: #ef4444 !important;
+}
+
+.like-btn.liked {
+    color: #ef4444 !important;
+}
+
+.save-btn.saved,
+.save-btn.saved .iw-icon {
+    color: var(--iw-violet-bright) !important;
+}
+
+/* ==========================================================================
+   Light Mode Spatial Adaptations & Component Harmonization
+   ========================================================================== */
+html[data-theme="light"] body {
+    background-color: var(--iw-bg-root);
+    color: var(--iw-text-primary);
+}
+
+html[data-theme="light"] body::before {
+    background: radial-gradient(ellipse 80% 50% at 50% -10%, rgba(168, 85, 247, 0.08) 0%, rgba(59, 130, 246, 0.04) 55%, transparent 100%);
+}
+
+html[data-theme="light"] ::-webkit-scrollbar-thumb {
+    background: rgba(15, 23, 42, 0.16);
+}
+
+html[data-theme="light"] ::-webkit-scrollbar-thumb:hover {
+    background: rgba(147, 51, 234, 0.35);
+}
+
+html[data-theme="light"] .iw-icon-btn:hover {
+    background: rgba(15, 23, 42, 0.06);
+    color: var(--iw-text-primary);
+}
+
+html[data-theme="light"] .brand,
+html[data-theme="light"] .logo {
+    background: linear-gradient(135deg, #0f172a 0%, #334155 35%, #7c3aed 70%, #db2777 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    text-shadow: 0 0 24px rgba(124, 58, 237, 0.15);
+}
+
+html[data-theme="light"] .top-header,
+html[data-theme="light"] .reels-header,
+html[data-theme="light"] .search-header,
+html[data-theme="light"] .notifications-header,
+html[data-theme="light"] .profile-header,
+html[data-theme="light"] .settings-header {
+    background: rgba(255, 255, 255, 0.88);
+    border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+    box-shadow: 0 4px 20px rgba(15, 23, 42, 0.05);
+}
+
+html[data-theme="light"] .bottom-nav {
+    background: rgba(255, 255, 255, 0.90) !important;
+    border-top: 1px solid rgba(15, 23, 42, 0.08) !important;
+    box-shadow: 0 -4px 20px rgba(15, 23, 42, 0.06) !important;
+}
+
+html[data-theme="light"] .bottom-nav .nav-item {
+    color: var(--iw-text-tertiary);
+}
+
+html[data-theme="light"] .bottom-nav .nav-item.active,
+html[data-theme="light"] .bottom-nav .nav-item:hover {
+    color: #7c3aed;
+}
+
+html[data-theme="light"] .header-actions button,
+html[data-theme="light"] .header-icon-btn,
+html[data-theme="light"] .back-btn {
+    background: rgba(15, 23, 42, 0.05);
+    border: 1px solid rgba(15, 23, 42, 0.10);
+    color: var(--iw-text-primary);
+    box-shadow: var(--iw-shadow-sm);
+}
+
+html[data-theme="light"] .header-actions button:hover,
+html[data-theme="light"] .header-icon-btn:hover,
+html[data-theme="light"] .back-btn:hover {
+    background: rgba(147, 51, 234, 0.12);
+    border-color: rgba(147, 51, 234, 0.35);
+    color: #7c3aed;
+}
+
+html[data-theme="light"] .settings-view,
+html[data-theme="light"] .settings-detail-view {
+    background: var(--iw-bg-root);
+}
+
+html[data-theme="light"] .settings-row:hover,
+html[data-theme="light"] .settings-row:focus-visible {
+    background: rgba(15, 23, 42, 0.04);
+}
+
+html[data-theme="light"] #galaxyCanvas {
+    background: radial-gradient(circle at 50% 50%, #f8fafc 0%, #e2e8f0 100%) !important;
+}
+
+/* ==========================================================================
+   Theme Selection Studio - Detail View UI Components
+   Used in Settings -> "Dark mode & theme"
+   ========================================================================== */
+.theme-selector-container {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin-top: 8px;
+}
+
+.theme-option-card {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 18px;
+    background: var(--iw-glass-card);
+    border: 1.5px solid var(--iw-border-glass);
+    border-radius: var(--iw-radius-lg);
+    cursor: pointer;
+    transition: all var(--iw-transition-fast);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    box-shadow: var(--iw-shadow-sm);
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+.theme-option-card:hover {
+    border-color: var(--iw-border-accent);
+    background: var(--iw-glass-hover);
+    transform: translateY(-1px);
+    box-shadow: var(--iw-shadow-md);
+}
+
+.theme-option-card.is-active {
+    border-color: #8b5cf6;
+    background: rgba(139, 92, 246, 0.12);
+    box-shadow: 0 0 20px -4px rgba(139, 92, 246, 0.4), var(--iw-glass-sheen);
+}
+
+html[data-theme="light"] .theme-option-card.is-active {
+    border-color: #7c3aed;
+    background: rgba(124, 58, 237, 0.08);
+    box-shadow: 0 0 20px -4px rgba(124, 58, 237, 0.25);
+}
+
+.theme-option-info {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    flex: 1;
+    padding-right: 14px;
+}
+
+.theme-option-title-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.theme-option-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: var(--iw-radius-sm);
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--iw-text-primary);
+    flex-shrink: 0;
+}
+
+html[data-theme="light"] .theme-option-icon {
+    background: rgba(15, 23, 42, 0.06);
+}
+
+.theme-option-title {
+    font-size: 15.5px;
+    font-weight: 700;
+    color: var(--iw-text-primary);
+    letter-spacing: -0.2px;
+}
+
+.theme-option-desc {
+    font-size: 13px;
+    color: var(--iw-text-secondary);
+    line-height: 1.4;
+    margin-top: 2px;
+}
+
+.theme-option-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    align-self: flex-start;
+    margin-top: 6px;
+    padding: 3px 9px;
+    border-radius: var(--iw-radius-full);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+    background: rgba(139, 92, 246, 0.2);
+    color: #d8b4fe;
+    border: 1px solid rgba(168, 85, 247, 0.4);
+}
+
+html[data-theme="light"] .theme-option-badge {
+    background: rgba(124, 58, 237, 0.12);
+    color: #6d28d9;
+    border: 1px solid rgba(124, 58, 237, 0.28);
+}
+
+.theme-option-radio {
+    width: 22px;
+    height: 22px;
+    border-radius: var(--iw-radius-full);
+    border: 2px solid var(--iw-border-strong);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: all var(--iw-transition-fast);
+}
+
+.theme-option-card.is-active .theme-option-radio {
+    border-color: #8b5cf6;
+    background: #8b5cf6;
+}
+
+html[data-theme="light"] .theme-option-card.is-active .theme-option-radio {
+    border-color: #7c3aed;
+    background: #7c3aed;
+}
+
+.theme-option-radio::after {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-radius: var(--iw-radius-full);
+    background: #ffffff;
+    opacity: 0;
+    transform: scale(0.5);
+    transition: all var(--iw-transition-fast);
+}
+
+.theme-option-card.is-active .theme-option-radio::after {
+    opacity: 1;
+    transform: scale(1);
+}
+
+/* ==========================================================================
+   Universal Non-Blocking Liquid Glass Toast
+   ========================================================================== */
+.iw-toast-banner {
+    position: fixed;
+    left: 50%;
+    bottom: calc(var(--iw-bottom-nav-h) + 20px + var(--iw-safe-bottom));
+    transform: translate(-50%, 14px);
+    z-index: 9999;
+    max-width: min(92vw, 420px);
+    padding: 11px 18px;
+    border-radius: var(--iw-radius-full);
+    background: var(--iw-glass-modal);
+    color: var(--iw-text-primary);
+    border: 1px solid var(--iw-border-accent);
+    box-shadow: var(--iw-shadow-floating);
+    backdrop-filter: blur(22px) saturate(180%);
+    -webkit-backdrop-filter: blur(22px) saturate(180%);
+    font-size: 13.5px;
+    font-weight: 600;
+    line-height: 1.4;
+    text-align: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.22s ease, transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.iw-toast-banner.is-visible {
+    opacity: 1;
+    transform: translate(-50%, 0);
+}
+
+.iw-toast-banner.is-error {
+    border-color: rgba(239, 68, 68, 0.55);
+}
+
+.iw-toast-banner.is-success {
+    border-color: rgba(16, 185, 129, 0.55);
+}

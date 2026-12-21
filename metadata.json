@@ -1,0 +1,11 @@
+{
+  "name": "Inware",
+  "description": "Inware social platform featuring feed, reels, stories, messaging, WebRTC calling, and community profiles.",
+  "requestFramePermissions": [
+    "camera",
+    "microphone"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

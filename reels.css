@@ -1,0 +1,583 @@
+/* ==========================================================================
+   INWARE - REELS IMMERSIVE LIQUID GLASS VIDEO EXPERIENCE
+   Vertical Short-Form Player with Spatial Controls & Fluid Mobile Viewport
+   ========================================================================== */
+
+@import "theme.css";
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #020306;
+    color: #ffffff;
+    font-family: var(--iw-font-sans);
+    -webkit-user-select: none;
+    user-select: none;
+}
+
+/* ==========================================================================
+   HEADER (Translucent Glass Pill Overlay)
+   ========================================================================== */
+.reels-header {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: calc(var(--iw-header-h) + var(--iw-safe-top));
+    padding-top: var(--iw-safe-top);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-left: max(16px, env(safe-area-inset-left));
+    padding-right: max(16px, env(safe-area-inset-right));
+    background: linear-gradient(180deg, rgba(5, 7, 13, 0.85) 0%, rgba(5, 7, 13, 0.4) 60%, transparent 100%);
+    z-index: 1000;
+    pointer-events: none;
+}
+
+.reels-header button,
+.reels-nav-btn {
+    width: 38px;
+    height: 38px;
+    border: 1px solid var(--iw-border-glass);
+    border-radius: var(--iw-radius-full);
+    background: var(--iw-glass-sheet);
+    backdrop-filter: blur(20px) saturate(180%);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    color: white;
+    font-size: 17px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: auto;
+    flex-shrink: 0;
+    box-shadow: var(--iw-shadow-sm), var(--iw-glass-sheen);
+    transition: all var(--iw-transition-fast);
+}
+
+.reels-header button:hover,
+.reels-nav-btn:hover {
+    background: rgba(168, 85, 247, 0.2);
+    border-color: var(--iw-border-accent);
+    transform: scale(1.05);
+}
+
+.reels-header button:active,
+.reels-nav-btn:active {
+    transform: scale(0.95);
+}
+
+.reels-header h1 {
+    flex: 1;
+    text-align: center;
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: -0.3px;
+    margin: 0 12px;
+    color: #fff;
+    text-shadow: 0 2px 12px rgba(0, 0, 0, 0.9);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+@media (max-width: 380px) {
+    .reels-header {
+        padding-left: max(10px, env(safe-area-inset-left));
+        padding-right: max(10px, env(safe-area-inset-right));
+    }
+    .reels-header button,
+    .reels-nav-btn {
+        width: 34px;
+        height: 34px;
+        font-size: 15px;
+    }
+    .reels-header h1 {
+        font-size: 16px;
+        margin: 0 8px;
+    }
+}
+
+/* ==========================================================================
+   FEED & VIEWPORT CONTAINER
+   ========================================================================== */
+#reelsFeed {
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    overflow-y: auto;
+    scroll-snap-type: y mandatory;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    background: #020306;
+}
+
+#reelsFeed::-webkit-scrollbar {
+    display: none;
+}
+
+.reels-loading,
+.reels-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100vh;
+    height: 100dvh;
+    color: var(--iw-text-secondary);
+    font-size: 15px;
+    text-align: center;
+    padding: 24px;
+}
+
+/* ==========================================================================
+   SINGLE REEL ITEM (Adaptive Viewport)
+   ========================================================================== */
+.reel-item {
+    position: relative;
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+    background: #03050a;
+    overflow: hidden;
+}
+
+/* Scrim Gradients for Absolute Text Readability */
+.reel-item::after {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 260px;
+    background: linear-gradient(0deg, rgba(2, 4, 8, 0.92) 0%, rgba(2, 4, 8, 0.5) 55%, transparent 100%);
+    pointer-events: none;
+    z-index: 10;
+}
+
+/* Video containment: Absolute positioning eliminates empty black gaps while preserving aspect ratio */
+.reel-video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    background: #000;
+    display: block;
+    cursor: pointer;
+    z-index: 1;
+}
+
+/* Sound mute/unmute overlay button */
+.reel-sound-btn {
+    position: absolute;
+    top: calc(var(--iw-header-h) + var(--iw-safe-top) + 12px);
+    right: 16px;
+    width: 38px;
+    height: 38px;
+    border-radius: var(--iw-radius-full);
+    background: var(--iw-glass-sheet);
+    backdrop-filter: blur(20px) saturate(180%);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    border: 1px solid var(--iw-border-glass);
+    color: #ffffff;
+    font-size: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    z-index: 40;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5), var(--iw-glass-sheen);
+    transition: all var(--iw-transition-fast);
+}
+
+.reel-sound-btn:hover {
+    transform: scale(1.08);
+    background: rgba(168, 85, 247, 0.25);
+    border-color: var(--iw-border-accent);
+}
+
+.reel-sound-btn:active {
+    transform: scale(0.92);
+}
+
+/* ==========================================================================
+   OVERLAYS & CONTROLS
+   ========================================================================== */
+/* Left side: Username & Caption */
+.reel-info {
+    position: absolute;
+    left: 16px;
+    bottom: max(20px, calc(var(--iw-safe-bottom) + 12px));
+    max-width: calc(100% - 84px);
+    z-index: 20;
+    pointer-events: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding-right: 6px;
+}
+
+.reel-author {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    pointer-events: auto;
+}
+
+.reel-avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: var(--iw-radius-full) !important;
+    border: 2px solid rgba(255, 255, 255, 0.4);
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.6);
+    flex-shrink: 0;
+    overflow: hidden !important;
+    cursor: pointer;
+    transition: transform var(--iw-transition-fast);
+}
+
+.reel-avatar:hover {
+    transform: scale(1.1);
+}
+
+.reel-avatar img,
+.reel-avatar svg {
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover !important;
+    border-radius: inherit !important;
+    display: block !important;
+}
+
+.reel-username {
+    font-size: 15px;
+    font-weight: 700;
+    color: #ffffff;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.95);
+    letter-spacing: -0.2px;
+    pointer-events: auto;
+    cursor: pointer;
+    display: inline-block;
+}
+
+.reel-username:hover {
+    text-decoration: underline;
+    color: var(--iw-lavender-glow);
+}
+
+.reel-caption {
+    font-size: 13.5px;
+    line-height: 1.44;
+    color: #f1f5f9;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.95);
+    pointer-events: auto;
+    overflow-wrap: anywhere;
+    max-height: 84px;
+    overflow-y: auto;
+    scrollbar-width: thin;
+}
+
+/* Right side action bar (Liquid Glass Dock) */
+.reel-actions {
+    position: absolute;
+    right: 14px;
+    bottom: max(24px, calc(var(--iw-safe-bottom) + 16px));
+    width: 48px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    z-index: 30;
+    pointer-events: auto;
+}
+
+.reel-action-btn {
+    width: 44px;
+    height: 44px;
+    border-radius: var(--iw-radius-full);
+    background: var(--iw-glass-sheet);
+    backdrop-filter: blur(20px) saturate(180%);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    border: 1px solid var(--iw-border-glass);
+    color: #ffffff;
+    font-size: 20px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55), var(--iw-glass-sheen);
+    transition: all var(--iw-transition-fast);
+}
+
+.reel-action-btn:hover {
+    transform: scale(1.1);
+    background: rgba(168, 85, 247, 0.25);
+    border-color: var(--iw-border-accent);
+}
+
+.reel-action-btn:active {
+    transform: scale(0.92);
+}
+
+.reel-action-btn.like-btn.liked {
+    color: #f43f5e;
+    background: rgba(244, 63, 94, 0.25);
+    border-color: rgba(244, 63, 94, 0.5);
+    box-shadow: 0 0 16px rgba(244, 63, 94, 0.4);
+}
+
+.reel-likes-count,
+.reel-views-count {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #ffffff;
+    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.9);
+    margin-top: -8px;
+    text-align: center;
+    letter-spacing: 0.2px;
+}
+
+/* ==========================================================================
+   COMMENT MODAL & SHEET (Liquid Glass Bottom Sheet)
+   ========================================================================== */
+.comment-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 2000;
+    background: rgba(0, 0, 0, 0.75);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+}
+
+.comment-box {
+    width: 100%;
+    max-width: 480px;
+    height: 70vh;
+    background: var(--iw-glass-modal);
+    border: 1px solid var(--iw-border-medium);
+    border-radius: var(--iw-radius-xl) var(--iw-radius-xl) 0 0;
+    display: flex;
+    flex-direction: column;
+    box-shadow: var(--iw-shadow-lg), var(--iw-glass-sheen);
+    animation: slideUpReel 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    overflow: hidden;
+}
+
+.comment-header {
+    height: 58px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 20px;
+    border-bottom: 1px solid var(--iw-border-subtle);
+}
+
+.comment-header h3 {
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: -0.2px;
+    color: var(--iw-text-primary);
+}
+
+.comment-header button {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid var(--iw-border-subtle);
+    color: var(--iw-text-secondary);
+    font-size: 16px;
+    cursor: pointer;
+    width: 34px;
+    height: 34px;
+    border-radius: var(--iw-radius-full);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all var(--iw-transition-fast);
+}
+
+.comment-header button:hover {
+    color: var(--iw-text-primary);
+    background: rgba(255, 255, 255, 0.15);
+}
+
+.comments-list {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    font-size: 14px;
+    color: var(--iw-text-primary);
+}
+
+.comment-item {
+    display: flex;
+    gap: 12px;
+    line-height: 1.45;
+}
+
+.comment-item strong,
+.comment-username {
+    color: var(--iw-text-primary);
+    font-weight: 700;
+}
+
+.comment-text {
+    color: var(--iw-text-secondary);
+    margin-top: 2px;
+    word-break: break-word;
+}
+
+.reply-comment-btn {
+    margin-top: 4px;
+    background: none;
+    border: none;
+    color: var(--iw-violet-soft);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 2px 0;
+}
+
+.comment-input-box {
+    padding: 12px 18px max(12px, var(--iw-safe-bottom));
+    border-top: 1px solid var(--iw-border-subtle);
+    background: var(--iw-glass-sheet);
+    display: flex;
+    gap: 12px;
+    align-items: center;
+}
+
+.comment-input-box input {
+    flex: 1;
+    height: 44px;
+    background: var(--iw-bg-input);
+    border: 1px solid var(--iw-border-glass);
+    border-radius: var(--iw-radius-full);
+    padding: 0 18px;
+    color: var(--iw-text-primary);
+    font-size: 14px;
+    outline: none;
+    transition: border-color var(--iw-transition-fast);
+}
+
+.comment-input-box input:focus {
+    border-color: var(--iw-violet-bright);
+}
+
+.comment-input-box button {
+    background: var(--iw-accent-gradient);
+    color: #fff;
+    border: none;
+    height: 44px;
+    padding: 0 20px;
+    border-radius: var(--iw-radius-full);
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(139, 92, 246, 0.4);
+    transition: opacity var(--iw-transition-fast), transform var(--iw-transition-fast);
+}
+
+.comment-input-box button:hover {
+    opacity: 0.95;
+    transform: scale(1.02);
+}
+
+@keyframes slideUpReel {
+    from { transform: translateY(100%); }
+    to { transform: translateY(0); }
+}
+
+/* ==========================================================================
+   DESKTOP & TABLET ADAPTIVE LAYOUT
+   ========================================================================== */
+@media (min-width: 768px) {
+    #reelsFeed {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        background: radial-gradient(circle at 50% 50%, #080c18 0%, #04060a 100%);
+    }
+
+    .reel-item {
+        width: 100%;
+        max-width: 440px;
+        height: min(92vh, 880px);
+        margin: 20px auto;
+        border-radius: var(--iw-radius-xl);
+        border: 1px solid var(--iw-border-medium);
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.8), 0 0 32px rgba(139, 92, 246, 0.15), var(--iw-glass-sheen);
+    }
+
+    .reels-header {
+        max-width: 440px;
+        left: 50%;
+        transform: translateX(-50%);
+        border-radius: 0 0 var(--iw-radius-lg) var(--iw-radius-lg);
+    }
+
+    .comment-box {
+        border-radius: var(--iw-radius-xl);
+        margin-bottom: 24px;
+    }
+}
+
+.reel-video-error {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #cbd5e1;
+    font-size: 14px;
+    font-weight: 600;
+    background: rgba(2, 4, 8, 0.85);
+    z-index: 5;
+    pointer-events: none;
+}
+
+/* Light Mode Adaptations for Immersive Overlay & Comment Sheet */
+html[data-theme="light"] .reels-header {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.92) 0%, rgba(255, 255, 255, 0.55) 65%, transparent 100%);
+    border-bottom: none;
+    box-shadow: none;
+}
+
+html[data-theme="light"] .reels-header h1 {
+    color: var(--iw-text-primary);
+    text-shadow: none;
+}
+
+html[data-theme="light"] .reels-header button,
+html[data-theme="light"] .reels-nav-btn {
+    color: var(--iw-text-primary);
+}
+
+html[data-theme="light"] .comment-header button {
+    background: rgba(15, 23, 42, 0.06);
+}
+
+html[data-theme="light"] .comment-header button:hover {
+    background: rgba(15, 23, 42, 0.12);
+    color: var(--iw-text-primary);
+}
+
+html[data-theme="light"] .reply-comment-btn {
+    color: #7c3aed;
+}

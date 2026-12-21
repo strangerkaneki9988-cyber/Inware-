@@ -1,11 +1,10 @@
-<div align="center">
+# Inware local development
 
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
+Open this folder in VS Code and use the **Live Server** extension to serve
+`index.html` over HTTP. Workspace settings bind Live Server to
+`127.0.0.1:5500`. To open chat directly, use **Open with Live Server** on
+`chat.html`.
 
-  <h1>Built with AI Studio</h2>
-
-  <p>The fastest path from prompt to production with Gemini.</p>
-
-  <a href="https://aistudio.google.com/apps">Start building</a>
-
-</div>
+Use `http://127.0.0.1:5500` (for example,
+`http://127.0.0.1:5500/chat.html`); do not open the HTML files directly with
+`file://`.

@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+
+    <title>inware - Sign Up</title>
+
+    <!-- Early Anti-Flash Theme Engine (Zero FOUC) -->
+    <script>
+        (function(){
+            try {
+                var p = localStorage.getItem('inware_theme_preference') || 'system';
+                var d = p === 'dark' || (p === 'system' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+                var t = d ? 'dark' : 'light';
+                document.documentElement.setAttribute('data-theme', t);
+                document.documentElement.setAttribute('data-theme-preference', p);
+                document.documentElement.style.colorScheme = t;
+            } catch(e){}
+        })();
+    </script>
+
+    <!-- PWA & Mobile Web App Metadata -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#05070d">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Inware">
+
+    <!-- Favicons & Touch Icons -->
+    <link rel="icon" type="image/x-icon" href="favicon.ico">
+    <link rel="icon" type="image/png" sizes="48x48" href="favicon.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
+
+    <link rel="stylesheet" href="style.css">
+    <script src="theme.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script type="module" src="avatar.js"></script>
+</head>
+
+<body>
+
+    <canvas id="galaxyCanvas"></canvas>
+
+    <div class="login-container">
+
+        <div class="login-card">
+
+            <div class="logo">inware</div>
+
+            <h1>Create account</h1>
+
+            <p class="subtitle">Join inware today</p>
+
+            <form id="signupForm">
+
+                <div class="input-group">
+                    <label for="name">Name</label>
+                    <input
+                        type="text"
+                        id="name"
+                        placeholder="Enter your name"
+                        required
+                    >
+                </div>
+
+                <div class="input-group">
+                    <label for="email">Email</label>
+                    <input
+                        type="email"
+                        id="email"
+                        placeholder="Enter your email"
+                        required
+                    >
+                </div>
+
+                <div class="input-group">
+                    <label for="password">Password</label>
+                    <input
+                        type="password"
+                        id="password"
+                        placeholder="Create a password"
+                        minlength="6"
+                        required
+                    >
+                </div>
+
+                <div class="avatar-select-group">
+                    <label>Choose Cosmic Avatar</label>
+                    <div class="signup-avatars-row" id="signupAvatarsRow"></div>
+                    <input type="hidden" id="signupAvatarInput" value="preset:nebula">
+                </div>
+
+                <button type="submit" id="signupBtn" class="login-button">
+                    Create account
+                </button>
+
+            </form>
+
+            <div class="divider">
+                <span>OR</span>
+            </div>
+
+            <p class="signup-text">
+                Already have an account?
+                <a href="index.html">Log in</a>
+            </p>
+
+            <p id="message"></p>
+
+        </div>
+
+    </div>
+
+
+    <script>
+        // ===============================
+        // GALAXY ANIMATION
+        // ===============================
+        const canvas = document.getElementById("galaxyCanvas");
+        const ctx = canvas.getContext("2d");
+        let width, height;
+        let stars = [];
+        const STAR_COUNT = 900;
+        let rotation = 0;
+
+        function resizeCanvas() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+            createGalaxy();
+        }
+
+        function createGalaxy() {
+            stars = [];
+            const maxRadius = Math.max(width, height) * 0.75;
+            for (let i = 0; i < STAR_COUNT; i++) {
+                const radius = Math.pow(Math.random(), 0.55) * maxRadius;
+                const arm = Math.floor(Math.random() * 3);
+                const baseAngle = arm * ((Math.PI * 2) / 3);
+                const spiral = radius * 0.006;
+                const angle = baseAngle + spiral + (Math.random() - 0.5) * 0.8;
+                stars.push({
+                    x: Math.cos(angle) * radius,
+                    y: Math.sin(angle) * radius * 0.55,
+                    radius: Math.random() * 1.5 + 0.3,
+                    alpha: Math.random() * 0.8 + 0.2,
+                    speed: Math.random() * 0.02 + 0.005,
+                    color: ["255,255,255", "207,224,255", "255,207,138"][Math.floor(Math.random() * 3)]
+                });
+            }
+        }
+
+        function drawGalaxy() {
+            ctx.clearRect(0, 0, width, height);
+            const centerX = width / 2;
+            const centerY = height / 2;
+            rotation += 0.0007;
+
+            const isLight = document.documentElement.getAttribute("data-theme") === "light";
+
+            stars.forEach(star => {
+                const angle = Math.atan2(star.y, star.x) + rotation;
+                const distance = Math.sqrt(star.x * star.x + star.y * star.y);
+                const x = centerX + Math.cos(angle) * distance;
+                const y = centerY + Math.sin(angle) * distance;
+                const twinkle = star.alpha + Math.sin(Date.now() * star.speed) * 0.2;
+
+                ctx.beginPath();
+                ctx.arc(x, y, star.radius, 0, Math.PI * 2);
+                ctx.fillStyle = isLight
+                    ? `rgba(124, 58, 237, ${Math.max(0.04, twinkle * 0.28)})`
+                    : `rgba(${star.color}, ${Math.max(0.1, twinkle)})`;
+                ctx.shadowBlur = (!isLight && star.radius > 1) ? 8 : 0;
+                ctx.shadowColor = isLight ? "transparent" : `rgba(${star.color}, 0.8)`;
+                ctx.fill();
+            });
+
+            const gradient = ctx.createRadialGradient(centerX, centerY, 0, centerX, centerY, 180);
+            gradient.addColorStop(0, isLight ? "rgba(147, 51, 234, 0.12)" : "rgba(255, 207, 138, 0.35)");
+            gradient.addColorStop(0.35, isLight ? "rgba(99, 102, 241, 0.06)" : "rgba(139, 77, 214, 0.18)");
+            gradient.addColorStop(0.7, isLight ? "rgba(236, 72, 153, 0.03)" : "rgba(91, 95, 239, 0.07)");
+            gradient.addColorStop(1, "rgba(0, 0, 0, 0)");
+            ctx.beginPath();
+            ctx.arc(centerX, centerY, 180, 0, Math.PI * 2);
+            ctx.fillStyle = gradient;
+            ctx.fill();
+
+            requestAnimationFrame(drawGalaxy);
+        }
+
+        window.addEventListener("resize", resizeCanvas);
+        resizeCanvas();
+        drawGalaxy();
+
+        // =========================
+        // SUPABASE CONFIG
+        // =========================
+        const SUPABASE_URL = "https://iwsaqcopxhqizduvutdh.supabase.co";
+        const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_LUfYdLWIP1Gc83usTvUsFQ_VTjFmF_c";
+
+        const supabaseClient = window.supabase.createClient(
+            SUPABASE_URL,
+            SUPABASE_PUBLISHABLE_KEY
+        );
+
+        // =========================
+        // SIGNUP AVATARS INITIALIZATION
+        // =========================
+        function setStatusMessage(text, type) {
+            const messageEl = document.getElementById("message");
+            if (!messageEl) return;
+            const isLight = document.documentElement.getAttribute("data-theme") === "light";
+            if (type === "error") {
+                messageEl.style.color = isLight ? "#dc2626" : "#ff9696";
+            } else if (type === "success") {
+                messageEl.style.color = isLight ? "#059669" : "#70d6a4";
+            } else {
+                messageEl.style.color = isLight ? "#b45309" : "#ffcf8a";
+            }
+            messageEl.textContent = text;
+        }
+
+        function initSignupAvatars() {
+            const container = document.getElementById("signupAvatarsRow");
+            const hiddenInput = document.getElementById("signupAvatarInput");
+            if (!container || !window.InwareAvatar) return;
+            if (container.dataset.initialized === "true") return;
+            container.dataset.initialized = "true";
+
+            const presets = window.InwareAvatar.PRESET_AVATARS || [];
+            presets.forEach((preset, idx) => {
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = "signup-avatar-option" + (idx === 0 ? " is-selected" : "");
+                btn.title = preset.name;
+                const img = document.createElement("img");
+                img.src = preset.dataUri;
+                img.alt = preset.name;
+                btn.appendChild(img);
+                btn.addEventListener("click", () => {
+                    container.querySelectorAll(".signup-avatar-option").forEach(b => b.classList.remove("is-selected"));
+                    btn.classList.add("is-selected");
+                    if (hiddenInput) hiddenInput.value = preset.id;
+                });
+                container.appendChild(btn);
+            });
+        }
+
+        if (window.InwareAvatar) {
+            initSignupAvatars();
+        } else {
+            window.addEventListener("load", initSignupAvatars);
+            setTimeout(initSignupAvatars, 300);
+        }
+
+        // =========================
+        // SIGNUP
+        // =========================
+        const signupForm = document.getElementById("signupForm");
+        const signupBtn = document.getElementById("signupBtn");
+
+        signupForm.addEventListener("submit", async function(event) {
+            event.preventDefault();
+
+            const name = document.getElementById("name").value.trim();
+            const email = document.getElementById("email").value.trim();
+            const password = document.getElementById("password").value;
+
+            signupBtn.disabled = true;
+            signupBtn.textContent = "Creating account...";
+            setStatusMessage("Creating account...", "pending");
+
+            try {
+                const { data, error } = await supabaseClient.auth.signUp({
+                    email: email,
+                    password: password,
+                    options: {
+                        data: {
+                            full_name: name
+                        }
+                    }
+                });
+
+                if (error) {
+                    setStatusMessage(error.message, "error");
+                    signupBtn.disabled = false;
+                    signupBtn.textContent = "Create account";
+                    return;
+                }
+
+                // If user was created, verify or ensure profiles row exists
+                if (data && data.user) {
+                    try {
+                        const { data: existingProfile } = await supabaseClient
+                            .from("profiles")
+                            .select("id")
+                            .eq("id", data.user.id)
+                            .maybeSingle();
+
+                        if (!existingProfile) {
+                            let baseUsername = (name || email.split("@")[0])
+                                .toLowerCase()
+                                .replace(/[^a-z0-9._]/g, "")
+                                .slice(0, 20);
+
+                            if (baseUsername.length < 3) {
+                                baseUsername = "user_" + Math.random().toString(36).substring(2, 7);
+                            }
+
+                            // Check duplicate username
+                            const { data: taken } = await supabaseClient
+                                .from("profiles")
+                                .select("id")
+                                .eq("username", baseUsername)
+                                .maybeSingle();
+
+                            const finalUsername = taken
+                                ? `${baseUsername.slice(0, 15)}_${Math.floor(1000 + Math.random() * 9000)}`
+                                : baseUsername;
+
+                            await supabaseClient
+                                .from("profiles")
+                                .insert({
+                                    id: data.user.id,
+                                    username: finalUsername,
+                                    name: name,
+                                    bio: "",
+                                    avatar_idx: document.getElementById("signupAvatarInput")?.value || "preset:nebula",
+                                    is_admin: false,
+                                    is_blocked: false
+                                });
+                        }
+                    } catch (profileErr) {
+                        // Profile creation fallback non-fatal (in case db trigger handles it)
+                        console.log("Profile verification notice:", profileErr);
+                    }
+                }
+
+                if (data.session) {
+                    setStatusMessage("Account created successfully! Redirecting...", "success");
+                    setTimeout(function() {
+                        window.location.href = "home.html";
+                    }, 1200);
+                } else {
+                    setStatusMessage("Account created! Please check your email to confirm, then log in.", "success");
+                    setTimeout(function() {
+                        window.location.href = "index.html";
+                    }, 2500);
+                }
+
+            } catch (error) {
+                setStatusMessage(error.message || "Something went wrong.", "error");
+                signupBtn.disabled = false;
+                signupBtn.textContent = "Create account";
+            }
+        });
+    </script>
+
+</body>
+</html>
